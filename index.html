@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<meta name="author" content="Ronaldo Rodrigues">
 <title>Rondas de Prevenção Patrimonial - Painel de Ronda</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
@@ -52,6 +53,7 @@
       <div id="lErr" class="text-sm text-red-400"></div>
       <button id="btnEntrar" class="btn text-black" style="background:var(--gold)">Entrar</button>
     </div>
+    <p class="text-xs text-zinc-500 mt-4">Criado por Ronaldo Rodrigues</p>
   </div>
 </div>
 
@@ -109,6 +111,7 @@
   <button id="btnReset" class="mt-6 w-full text-sm text-zinc-500 underline py-3">Reiniciar rondas do turno</button>
   <div id="quem" class="text-center text-xs text-zinc-500 mt-2"></div>
   <button id="btnSair" class="mt-1 w-full text-sm underline py-3" style="color:#dc2626">Sair da conta</button>
+  <p class="text-center text-xs text-zinc-500 mt-2 mb-2">Criado por Ronaldo Rodrigues · © 2026</p>
 </main>
 
 <!-- BOTÃO NOVO POSTO -->
@@ -405,8 +408,8 @@ const firebaseConfig = {
   messagingSenderId: "252094093730",
   appId: "1:252094093730:web:f27d88b39ba2cdd4023afb"
 };
-// Administradores (edite só se mudar). Confira a grafia no Firebase > Authentication.
-const ADMINS=["ronaldorodrigues6047@gmail.com","ronaldorodeigues6047@gmail.com"];
+// Administrador: precisa ser igual ao e-mail em Authentication e nas regras do Firestore.
+const ADMINS=["ronaldorodrigues6047@gmail.com"];
 
 const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
 const refDados=doc(db,"painel","dados"), refEq=doc(db,"painel","equipe");
@@ -425,7 +428,12 @@ $("btnSair").addEventListener("click",()=>signOut(auth));
 onAuthStateChanged(auth,u=>{
   if(unsub){unsub();unsub=null} if(unsubEq){unsubEq();unsubEq=null}
   aviso("");
-  if(!u){isAdm=false;window.pushRemoto=null;document.body.classList.remove("adm");$("login").classList.remove("hidden");return}
+  if(!u){
+    isAdm=false;window.pushRemoto=null;document.body.classList.remove("adm");
+    try{localStorage.removeItem(K_CLI)}catch(e){}   // limpa o cache de clientes ao sair
+    clientes=[];render();
+    $("login").classList.remove("hidden");return;
+  }
   isAdm=ADMINS.includes((u.email||"").toLowerCase());
   document.body.classList.toggle("adm",isAdm);
   $("login").classList.add("hidden");
