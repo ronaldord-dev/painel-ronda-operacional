@@ -3,36 +3,66 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e0e10">
-<title>Degraf Praime - Painel de Ronda</title>
+<meta name="theme-color" content="#ffffff">
+<title>Rondas de Prevenção Patrimonial - Painel de Ronda</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
-  :root{--gold:#f5b800;--bg:#0e0e10;--card:#18181b;--line:#2a2a2f}
-  body{background:var(--bg);color:#e8e8ea;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  :root{--gold:#f5b800;--goldtxt:#a15c00;--bg:#eef1f6;--card:#ffffff;--line:#d5dbe5}
+  body{background:var(--bg);color:#1f2937;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   @keyframes flash{0%,100%{background:#c81e1e}50%{background:#facc15}}
   .flash{animation:flash .7s infinite}
   @keyframes pulse2{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
   .pulse2{animation:pulse2 .7s infinite}
-  .chip{flex:1 1 auto;text-align:center;padding:.6rem .7rem;border-radius:999px;border:1px solid var(--line);background:#1e1e22;font-weight:600;font-size:.85rem;white-space:nowrap}
+  .chip{flex:1 1 auto;text-align:center;padding:.6rem .7rem;border-radius:999px;border:1px solid var(--line);background:#fff;color:#334155;font-weight:600;font-size:.85rem;white-space:nowrap}
+  /* tema claro: ajustes das classes escuras do Tailwind */
+  body .bg-zinc-700{background:#e2e8f0!important;color:#1e293b!important}
+  body .bg-zinc-800{background:#e8ecf2!important}
+  body .text-zinc-300{color:#475569}
+  body .text-zinc-400,body .text-zinc-500{color:#64748b}
+  body .text-red-400{color:#dc2626}
+  body .border-zinc-800{border-color:var(--line)}
+  body [style*="color:var(--gold)"]{color:var(--goldtxt)!important}
+  article{box-shadow:0 1px 3px rgba(15,23,42,.08)}
+  /* o alerta continua escuro */
+  #alerta{color:#e8e8ea}
+  #alerta .bg-zinc-700{background:#3f3f46!important;color:#fff!important}
+  #alerta .text-zinc-300{color:#d4d4d8}
+  #alerta .text-zinc-400,#alerta .text-zinc-500{color:#a1a1aa}
+  #alerta [style*="color:var(--gold)"]{color:var(--gold)!important}
   .chip.on{background:var(--gold);color:#111;border-color:var(--gold)}
   .btn{min-height:3.25rem;border-radius:.85rem;font-weight:700;font-size:1rem;padding:0 1rem}
   .btn:active{transform:scale(.97)}
-  input,select,textarea{background:#101012;border:1px solid var(--line);border-radius:.7rem;padding:.8rem;width:100%;color:#fff;font-size:1rem}
+  body:not(.adm) .soadm{display:none!important}
+  input,select,textarea{background:#fff;border:1px solid #c3cbd8;border-radius:.7rem;padding:.8rem;width:100%;color:#111827;font-size:1rem}
   input:focus,select:focus,textarea:focus{outline:2px solid var(--gold)}
   @media (prefers-reduced-motion:reduce){.flash,.pulse2{animation:none}}
 </style>
 </head>
 <body style="padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6.5rem)">
 
+<!-- LOGIN -->
+<div id="login" class="fixed inset-0 z-[60] flex items-center justify-center p-4" style="background:var(--bg)">
+  <div class="w-full max-w-sm rounded-2xl p-5" style="background:var(--card);border:1px solid var(--line)">
+    <div class="text-xs font-semibold" style="color:var(--gold)">Rondas de Prevenção Patrimonial</div>
+    <h1 class="text-xl font-bold mt-1">Entrar no painel</h1>
+    <div class="flex flex-col gap-3 mt-4">
+      <input id="lMail" type="email" placeholder="E-mail" autocomplete="username">
+      <input id="lPass" type="password" placeholder="Senha" autocomplete="current-password">
+      <div id="lErr" class="text-sm text-red-400"></div>
+      <button id="btnEntrar" class="btn text-black" style="background:var(--gold)">Entrar</button>
+    </div>
+  </div>
+</div>
+
 <!-- CABEÇALHO FIXO -->
-<header class="sticky top-0 z-30 border-b border-zinc-800" style="background:rgba(14,14,16,.97);backdrop-filter:blur(8px);padding-top:env(safe-area-inset-top,0)">
-  <div class="px-3 pt-3 max-w-2xl mx-auto">
+<header class="sticky top-0 z-30 border-b border-zinc-800" style="background:rgba(255,255,255,.97);backdrop-filter:blur(8px);padding-top:env(safe-area-inset-top,0)">
+  <div class="px-3 pt-3 pb-3 max-w-2xl mx-auto">
     <div class="flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <div class="text-xs font-semibold" style="color:var(--gold)">Degraf Praime · Prevenção Patrimonial</div>
+        <div class="text-xs font-semibold" style="color:var(--gold)">Rondas de Prevenção Patrimonial</div>
         <h1 class="text-base font-bold leading-tight">Setor Mega - Uvaranas - Maracanã - Contorno</h1>
       </div>
-      <button id="btnSim" class="btn shrink-0 bg-red-700 text-white text-sm px-3" style="min-height:2.9rem">🚨 Simular Alerta de Ocorrência</button>
+      <button id="btnSim" class="shrink-0 bg-red-700 text-white font-bold rounded-lg text-xs px-3" style="min-height:2.5rem" title="Simular Alerta de Ocorrência" aria-label="Simular Alerta de Ocorrência">🚨 Simular</button>
     </div>
 
     <div class="mt-3">
@@ -43,9 +73,9 @@
       <div class="h-3 rounded-full bg-zinc-800 overflow-hidden"><div id="progBar" class="h-full rounded-full" style="width:0;background:var(--gold);transition:width .4s"></div></div>
     </div>
 
-    <input id="busca" type="search" placeholder="Buscar por número, nome ou bairro…" class="mt-3" autocomplete="off">
+    <div class="mt-3 flex gap-2 items-stretch"><input id="busca" type="search" placeholder="Buscar posto, bairro, endereço…" class="flex-1 min-w-0" autocomplete="off"><button id="btnFiltros" class="chip flex items-center gap-1" style="flex:none;padding:0 1rem" aria-expanded="false"><span id="filtroAtual">Filtros</span><span id="seta">▾</span></button></div>
 
-    <div id="filtros" class="flex flex-wrap gap-2 py-3">
+    <div id="filtros" class="hidden flex-wrap gap-2 pt-3">
       <button class="chip on" data-f="todos">Todos</button>
       <button class="chip" data-f="azul">🔵 Prioritários</button>
       <button class="chip" data-f="verde">🟢 Normais</button>
@@ -57,8 +87,15 @@
 
 <!-- LISTA -->
 <main class="px-3 pt-3 max-w-2xl mx-auto">
+  <div id="aviso" class="hidden rounded-xl p-3 text-sm mb-3" style="background:#fff3cd;color:#7a5200"></div>
   <div id="lista" class="flex flex-col gap-3"></div>
-  <section class="mt-6 rounded-2xl p-4" style="background:var(--card);border:1px solid var(--line)">
+  <section class="soadm mt-6 rounded-2xl p-4" style="background:var(--card);border:1px solid var(--line)">
+    <h2 class="font-bold" style="color:var(--gold)">Equipe autorizada</h2>
+    <p class="text-xs text-zinc-400 mt-1">Crie a conta no Firebase (Authentication) e depois libere o e-mail aqui.</p>
+    <div class="flex gap-2 mt-3"><input id="eqMail" type="email" placeholder="e-mail do monitor" class="flex-1 min-w-0"><button id="eqAdd" class="btn bg-zinc-700 text-white text-sm">Liberar</button></div>
+    <div id="eqLista" class="mt-2 text-sm"></div>
+  </section>
+  <section class="soadm mt-6 rounded-2xl p-4" style="background:var(--card);border:1px solid var(--line)">
     <h2 class="font-bold" style="color:var(--gold)">Backup dos dados</h2>
     <p class="text-xs text-zinc-400 mt-1">Os postos ficam salvos só neste navegador. Exporte um backup de vez em quando.</p>
     <div class="grid grid-cols-2 gap-2 mt-3">
@@ -69,10 +106,12 @@
     <div id="bkMsg" class="text-sm mt-2"></div>
   </section>
   <button id="btnReset" class="mt-6 w-full text-sm text-zinc-500 underline py-3">Reiniciar rondas do turno</button>
+  <div id="quem" class="text-center text-xs text-zinc-500 mt-2"></div>
+  <button id="btnSair" class="mt-1 w-full text-sm underline py-3" style="color:#dc2626">Sair da conta</button>
 </main>
 
 <!-- BOTÃO NOVO POSTO -->
-<div class="fixed inset-x-0 bottom-0 z-30 px-3 pt-2" style="background:rgba(14,14,16,.97);border-top:1px solid var(--line);padding-bottom:calc(env(safe-area-inset-bottom,0px) + .6rem)"><div class="max-w-2xl mx-auto"><button id="btnNovo" class="btn w-full text-black text-lg" style="background:var(--gold)">+ Novo Posto</button></div></div>
+<div class="soadm fixed inset-x-0 bottom-0 z-30 px-3 pt-2" style="background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding-bottom:calc(env(safe-area-inset-bottom,0px) + .6rem)"><div class="max-w-2xl mx-auto"><button id="btnNovo" class="btn w-full text-black text-lg" style="background:var(--gold)">+ Novo Posto</button></div></div>
 
 <!-- MODAL ALERTA (tela cheia) -->
 <div id="alerta" class="fixed inset-0 z-50 hidden flash flex-col items-center justify-center p-4" style="padding-top:calc(env(safe-area-inset-top,0px) + 1rem);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 1rem)">
@@ -123,7 +162,7 @@ const CLIENTES_INICIAIS = [
 /* ---------- Estado e armazenamento ---------- */
 const K_CLI="dp_clientes_v1", K_OK="dp_feitas_v1";
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){} if(k===K_CLI&&window.pushRemoto) window.pushRemoto(v)};
 let clientes = load(K_CLI, null) || CLIENTES_INICIAIS.slice();
 let feitas   = load(K_OK, {});          // { num: "HH:MM" }
 let filtro="todos", termo="";
@@ -173,8 +212,8 @@ function card(c){
       <a href="${mapsUrl(c)}" target="_blank" rel="noopener" class="btn col-span-2 flex items-center justify-center text-white" style="background:#1d4ed8">🗺 Abrir Rota (Maps)</a>
       <button data-a="ok" data-n="${esc(c.num)}" class="btn ${hora?'bg-zinc-700 text-white':'text-black'}" style="${hora?'':'background:var(--gold)'}">${hora?"Desfazer ronda":"✔ Marcar Ronda Feita"}</button>
       <button data-a="alerta" data-n="${esc(c.num)}" class="btn bg-red-700 text-white">🚨 Disparar Alerta</button>
-      <button data-a="edit" data-n="${esc(c.num)}" class="btn bg-zinc-700 text-white text-sm" style="min-height:2.9rem">✏ Editar</button>
-      <button data-a="del" data-n="${esc(c.num)}" class="btn text-sm ${delArm===c.num?'bg-red-700 text-white':'bg-zinc-800 text-red-400'}" style="min-height:2.9rem">${delArm===c.num?"Toque de novo p/ excluir":"🗑 Excluir"}</button>
+      <button data-a="edit" data-n="${esc(c.num)}" class="soadm btn bg-zinc-700 text-white text-sm" style="min-height:2.9rem">✏ Editar</button>
+      <button data-a="del" data-n="${esc(c.num)}" class="soadm btn text-sm ${delArm===c.num?'bg-red-700 text-white':'bg-zinc-800 text-red-400'}" style="min-height:2.9rem">${delArm===c.num?"Toque de novo p/ excluir":"🗑 Excluir"}</button>
     </div>
   </article>`;
 }
@@ -196,8 +235,16 @@ $("filtros").addEventListener("click",e=>{
   const b=e.target.closest("[data-f]"); if(!b) return;
   filtro=b.dataset.f;
   document.querySelectorAll("#filtros .chip").forEach(x=>x.classList.toggle("on",x===b));
+  $("filtroAtual").textContent=filtro==="todos"?"Filtros":b.textContent.trim();
+  $("btnFiltros").classList.toggle("on",filtro!=="todos");
+  setFiltros(false);
   render();
 });
+function setFiltros(abrir){
+  const f=$("filtros"); f.classList.toggle("hidden",!abrir); f.classList.toggle("flex",abrir);
+  $("btnFiltros").setAttribute("aria-expanded",abrir); $("seta").textContent=abrir?"▴":"▾";
+}
+$("btnFiltros").addEventListener("click",()=>setFiltros($("filtros").classList.contains("hidden")));
 let resetArm=null;
 $("btnReset").addEventListener("click",()=>{
   const b=$("btnReset");
@@ -299,7 +346,7 @@ $("nSave").addEventListener("click",()=>salvarPosto(false));
 $("nSave2").addEventListener("click",()=>salvarPosto(true));
 
 /* ---------- Backup: exportar / importar JSON ---------- */
-function msg(t,ok=true){const m=$("bkMsg");m.textContent=t;m.style.color=ok?"#86efac":"#fca5a5"}
+function msg(t,ok=true){const m=$("bkMsg");m.textContent=t;m.style.color=ok?"#15803d":"#b91c1c"}
 async function exportar(){
   const txt=JSON.stringify({app:"degraf-praime-ronda",versao:1,exportadoEm:new Date().toISOString(),clientes,feitas},null,2);
   const nome="degraf-praime-backup-"+new Date().toISOString().slice(0,10)+".json";
@@ -335,6 +382,70 @@ $("fileImp").addEventListener("change",async e=>{
 $("btnExp").addEventListener("click",exportar);
 $("btnImp").addEventListener("click",()=>$("fileImp").click());
 render();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,onSnapshot,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDM1BHdzHdIpn4aZUUxmoXkD5pag4zdj3U",
+  authDomain: "rodas-degraf.firebaseapp.com",
+  projectId: "rodas-degraf",
+  storageBucket: "rodas-degraf.firebasestorage.app",
+  messagingSenderId: "252094093730",
+  appId: "1:252094093730:web:f27d88b39ba2cdd4023afb"
+};
+// Administradores (edite só se mudar). Confira a grafia no Firebase > Authentication.
+const ADMINS=["ronaldorodrigues6047@gmail.com","ronaldorodeigues6047@gmail.com"];
+
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+const refDados=doc(db,"painel","dados"), refEq=doc(db,"painel","equipe");
+let isAdm=false, unsub=null, unsubEq=null, equipe=[];
+const aviso=t=>{$("aviso").textContent=t;$("aviso").classList.toggle("hidden",!t)};
+
+const entrar=async()=>{
+  $("lErr").textContent="";
+  try{await signInWithEmailAndPassword(auth,$("lMail").value.trim(),$("lPass").value)}
+  catch(e){$("lErr").textContent="E-mail ou senha incorretos."}
+};
+$("btnEntrar").addEventListener("click",entrar);
+$("lPass").addEventListener("keydown",e=>{if(e.key==="Enter")entrar()});
+$("btnSair").addEventListener("click",()=>signOut(auth));
+
+onAuthStateChanged(auth,u=>{
+  if(unsub){unsub();unsub=null} if(unsubEq){unsubEq();unsubEq=null}
+  aviso("");
+  if(!u){isAdm=false;window.pushRemoto=null;document.body.classList.remove("adm");$("login").classList.remove("hidden");return}
+  isAdm=ADMINS.includes((u.email||"").toLowerCase());
+  document.body.classList.toggle("adm",isAdm);
+  $("login").classList.add("hidden");
+  $("quem").textContent=u.email+(isAdm?" · Administrador":" · Equipe");
+  window.pushRemoto=isAdm?v=>setDoc(refDados,{clientes:v,em:Date.now()}).catch(()=>aviso("Falha ao sincronizar. Verifique a internet.")):null;
+  unsub=onSnapshot(refDados,s=>{
+    if(s.exists()){
+      clientes=s.data().clientes||[];
+      try{localStorage.setItem(K_CLI,JSON.stringify(clientes))}catch(e){}
+      render();
+    } else if(isAdm){ setDoc(refDados,{clientes,em:Date.now()}) }   // 1º acesso: envia a lista atual
+    else aviso("A lista ainda está vazia. Aguarde o administrador.");
+  },()=>aviso("Sem permissão. Peça ao administrador para liberar seu e-mail."));
+  if(isAdm) unsubEq=onSnapshot(refEq,s=>{equipe=(s.data()||{}).emails||[];renderEq()});
+});
+
+/* Equipe autorizada (só administrador) */
+function renderEq(){
+  $("eqLista").innerHTML=equipe.length?equipe.map(e=>`<div class="flex justify-between items-center py-1"><span>${esc(e)}</span><button data-e="${esc(e)}" class="text-red-400 px-3 py-2">Remover</button></div>`).join(""):'<div class="text-zinc-500">Nenhum e-mail liberado ainda.</div>';
+}
+$("eqAdd").addEventListener("click",()=>{
+  const m=$("eqMail").value.trim().toLowerCase();
+  if(!m.includes("@")||equipe.includes(m)) return;
+  setDoc(refEq,{emails:[...equipe,m]}); $("eqMail").value="";
+});
+$("eqLista").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-e]"); if(!b) return;
+  setDoc(refEq,{emails:equipe.filter(x=>x!==b.dataset.e)});
+});
 </script>
 </body>
 </html>
