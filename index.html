@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e10">
+<title>Degraf Praime - Painel de Ronda</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+  :root{--gold:#f5b800;--bg:#0e0e10;--card:#18181b;--line:#2a2a2f}
+  body{background:var(--bg);color:#e8e8ea;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  @keyframes flash{0%,100%{background:#c81e1e}50%{background:#facc15}}
+  .flash{animation:flash .7s infinite}
+  @keyframes pulse2{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+  .pulse2{animation:pulse2 .7s infinite}
+  .chip{flex:1 1 auto;text-align:center;padding:.6rem .7rem;border-radius:999px;border:1px solid var(--line);background:#1e1e22;font-weight:600;font-size:.85rem;white-space:nowrap}
+  .chip.on{background:var(--gold);color:#111;border-color:var(--gold)}
+  .btn{min-height:3.25rem;border-radius:.85rem;font-weight:700;font-size:1rem;padding:0 1rem}
+  .btn:active{transform:scale(.97)}
+  input,select,textarea{background:#101012;border:1px solid var(--line);border-radius:.7rem;padding:.8rem;width:100%;color:#fff;font-size:1rem}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--gold)}
+  @media (prefers-reduced-motion:reduce){.flash,.pulse2{animation:none}}
+</style>
+</head>
+<body style="padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6.5rem)">
+
+<!-- CABEÇALHO FIXO -->
+<header class="sticky top-0 z-30 border-b border-zinc-800" style="background:rgba(14,14,16,.97);backdrop-filter:blur(8px);padding-top:env(safe-area-inset-top,0)">
+  <div class="px-3 pt-3 max-w-2xl mx-auto">
+    <div class="flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-xs font-semibold" style="color:var(--gold)">Degraf Praime · Prevenção Patrimonial</div>
+        <h1 class="text-base font-bold leading-tight">Setor Mega - Uvaranas - Maracanã - Contorno</h1>
+      </div>
+      <button id="btnSim" class="btn shrink-0 bg-red-700 text-white text-sm px-3" style="min-height:2.9rem">🚨 Simular Alerta de Ocorrência</button>
+    </div>
+
+    <div class="mt-3">
+      <div class="flex justify-between text-sm mb-1">
+        <span id="progTxt" class="font-semibold">0 de 0 rondas feitas</span>
+        <span id="progPct" style="color:var(--gold)" class="font-bold">0%</span>
+      </div>
+      <div class="h-3 rounded-full bg-zinc-800 overflow-hidden"><div id="progBar" class="h-full rounded-full" style="width:0;background:var(--gold);transition:width .4s"></div></div>
+    </div>
+
+    <input id="busca" type="search" placeholder="Buscar por número, nome ou bairro…" class="mt-3" autocomplete="off">
+
+    <div id="filtros" class="flex flex-wrap gap-2 py-3">
+      <button class="chip on" data-f="todos">Todos</button>
+      <button class="chip" data-f="azul">🔵 Prioritários</button>
+      <button class="chip" data-f="verde">🟢 Normais</button>
+      <button class="chip" data-f="pend">Pendentes</button>
+      <button class="chip" data-f="ok">Concluídos</button>
+    </div>
+  </div>
+</header>
+
+<!-- LISTA -->
+<main class="px-3 pt-3 max-w-2xl mx-auto">
+  <div id="lista" class="flex flex-col gap-3"></div>
+  <section class="mt-6 rounded-2xl p-4" style="background:var(--card);border:1px solid var(--line)">
+    <h2 class="font-bold" style="color:var(--gold)">Backup dos dados</h2>
+    <p class="text-xs text-zinc-400 mt-1">Os postos ficam salvos só neste navegador. Exporte um backup de vez em quando.</p>
+    <div class="grid grid-cols-2 gap-2 mt-3">
+      <button id="btnExp" class="btn bg-zinc-700 text-white text-sm">⬇ Exportar (JSON)</button>
+      <button id="btnImp" class="btn bg-zinc-700 text-white text-sm">⬆ Importar (JSON)</button>
+    </div>
+    <input id="fileImp" type="file" accept=".json,application/json" class="hidden">
+    <div id="bkMsg" class="text-sm mt-2"></div>
+  </section>
+  <button id="btnReset" class="mt-6 w-full text-sm text-zinc-500 underline py-3">Reiniciar rondas do turno</button>
+</main>
+
+<!-- BOTÃO NOVO POSTO -->
+<div class="fixed inset-x-0 bottom-0 z-30 px-3 pt-2" style="background:rgba(14,14,16,.97);border-top:1px solid var(--line);padding-bottom:calc(env(safe-area-inset-bottom,0px) + .6rem)"><div class="max-w-2xl mx-auto"><button id="btnNovo" class="btn w-full text-black text-lg" style="background:var(--gold)">+ Novo Posto</button></div></div>
+
+<!-- MODAL ALERTA (tela cheia) -->
+<div id="alerta" class="fixed inset-0 z-50 hidden flash flex-col items-center justify-center p-4" style="padding-top:calc(env(safe-area-inset-top,0px) + 1rem);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 1rem)">
+  <div class="w-full max-w-md rounded-2xl p-5 text-center" style="background:#0e0e10;border:3px solid #fff">
+    <div class="pulse2 text-3xl font-black text-red-500">⚠ DISPARO DE ALARME</div>
+    <div id="aNum" class="mt-3 text-6xl font-black" style="color:var(--gold)">00</div>
+    <div id="aNome" class="text-2xl font-bold mt-1"></div>
+    <div id="aTag" class="inline-block mt-2 px-3 py-1 rounded-full text-sm font-bold"></div>
+    <div id="aEnd" class="mt-3 text-zinc-300"></div>
+    <div id="aObs" class="mt-1 text-sm text-zinc-400"></div>
+    <button id="aGo" class="btn w-full mt-5 text-black text-lg" style="background:var(--gold);min-height:4.5rem">INICIAR DESLOCAMENTO (MAPS)</button>
+    <button id="aOff" class="btn w-full mt-3 bg-zinc-700 text-white text-lg" style="min-height:4rem">SILENCIAR / CONFIRMAR</button>
+    <p class="mt-3 text-xs text-zinc-500">Aviso: o som funciona melhor com a tela/aba aberta no celular.</p>
+  </div>
+</div>
+
+<!-- MODAL NOVO POSTO -->
+<div id="novo" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center" style="background:rgba(0,0,0,.75)">
+  <div class="w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 max-h-[92vh] overflow-y-auto" style="background:var(--card);border:1px solid var(--line)">
+    <h2 id="nTitulo" class="text-lg font-bold mb-3" style="color:var(--gold)">Cadastrar novo posto</h2>
+    <div class="flex flex-col gap-3">
+      <input id="nNum" placeholder="Número do posto (ex: 51)" inputmode="numeric">
+      <input id="nNome" placeholder="Nome do cliente">
+      <select id="nPri"><option value="verde">🟢 Normal</option><option value="azul">🔵 Prioritário (Mais Importante)</option></select>
+      <input id="nBairro" placeholder="Bairro / Setor">
+      <input id="nEnd" placeholder="Endereço (Rua, nº - Ponta Grossa - PR)">
+      <textarea id="nObs" rows="2" placeholder="Observação de acesso"></textarea>
+      <div id="nErr" class="text-red-400 text-sm hidden"></div>
+      <div class="flex gap-2">
+        <button id="nCancel" class="btn flex-1 bg-zinc-700">Cancelar</button>
+        <button id="nSave" class="btn flex-1 text-black" style="background:var(--gold)">Salvar posto</button>
+      </div>
+      <button id="nSave2" class="btn w-full bg-zinc-700 text-white">Salvar e cadastrar outro</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DADOS INICIAIS — edite endereços e observações aqui.
+   pri: "azul" = Prioritário | "verde" = Normal
+   Endereços abaixo são EXEMPLO (Ponta Grossa - PR): troque pelos reais e remova o "(Exemplo)".
+   ============================================================ */
+const CLIENTES_INICIAIS = [
+  {num:"01", nome:"Cliente Exemplo (pode excluir)", pri:"azul", bairro:"Uvaranas", end:"Rua Exemplo, 100 - Uvaranas, Ponta Grossa - PR (Exemplo)", obs:"Card de exemplo - use Editar ou Excluir"}
+];
+
+/* ---------- Estado e armazenamento ---------- */
+const K_CLI="dp_clientes_v1", K_OK="dp_feitas_v1";
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let clientes = load(K_CLI, null) || CLIENTES_INICIAIS.slice();
+let feitas   = load(K_OK, {});          // { num: "HH:MM" }
+let filtro="todos", termo="";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mapsUrl=c=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(c.nome+" "+c.end);
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+
+/* ---------- Render ---------- */
+function render(){
+  const t=norm(termo.trim());
+  const lista=clientes.slice().sort((a,b)=>String(a.num).localeCompare(String(b.num),"pt-BR",{numeric:true,sensitivity:"base"})).filter(c=>{
+    if(t && !norm(c.num+" "+c.nome+" "+c.bairro+" "+c.end+" "+(c.obs||"")).includes(t)) return false;
+    if(filtro==="azul"||filtro==="verde") return c.pri===filtro;
+    if(filtro==="pend") return !feitas[c.num];
+    if(filtro==="ok") return !!feitas[c.num];
+    return true;
+  });
+  $("lista").innerHTML = lista.length ? lista.map(card).join("") :
+    '<div class="text-center text-zinc-500 py-12">'+(clientes.length?"Nenhum posto encontrado.<br>Ajuste a busca ou o filtro.":"Nenhum posto cadastrado.<br>Toque em <b>+ Novo Posto</b> para começar.")+'</div>';
+  const total=clientes.length, n=clientes.filter(c=>feitas[c.num]).length, p=total?Math.round(n/total*100):0;
+  $("progTxt").textContent=`${n} de ${total} rondas feitas`;
+  $("progPct").textContent=p+"%";
+  $("progBar").style.width=p+"%";
+}
+function card(c){
+  const azul=c.pri==="azul", cor=azul?"#3b82f6":"#22c55e", hora=feitas[c.num];
+  return `<article class="rounded-2xl p-4" style="background:var(--card);border:1px solid var(--line);border-left:7px solid ${cor};${hora?'opacity:.62':''}">
+    <div class="flex items-start gap-3">
+      <div class="text-4xl font-black leading-none" style="color:${cor}">${esc(c.num)}</div>
+      <div class="min-w-0 flex-1">
+        <h3 class="text-lg font-bold leading-tight">${esc(c.nome)}</h3>
+        <div class="flex flex-wrap gap-2 mt-1.5">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold text-white" style="background:${cor}">${azul?"Mais Importante":"Normal"}</span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-800">${esc(c.bairro)}</span>
+          ${hora?`<span class="px-2.5 py-0.5 rounded-full text-xs font-bold text-black" style="background:var(--gold)">✔ Feita às ${hora}</span>`:'<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-400">Pendente</span>'}
+        </div>
+      </div>
+    </div>
+    <div class="mt-3 text-sm text-zinc-300">📍 ${esc(c.end)}</div>
+    <div class="mt-1 text-sm" style="color:var(--gold)">🔑 ${esc(c.obs||"Sem observações")}</div>
+    <div class="grid grid-cols-2 gap-2 mt-4">
+      <a href="${mapsUrl(c)}" target="_blank" rel="noopener" class="btn col-span-2 flex items-center justify-center text-white" style="background:#1d4ed8">🗺 Abrir Rota (Maps)</a>
+      <button data-a="ok" data-n="${esc(c.num)}" class="btn ${hora?'bg-zinc-700 text-white':'text-black'}" style="${hora?'':'background:var(--gold)'}">${hora?"Desfazer ronda":"✔ Marcar Ronda Feita"}</button>
+      <button data-a="alerta" data-n="${esc(c.num)}" class="btn bg-red-700 text-white">🚨 Disparar Alerta</button>
+      <button data-a="edit" data-n="${esc(c.num)}" class="btn bg-zinc-700 text-white text-sm" style="min-height:2.9rem">✏ Editar</button>
+      <button data-a="del" data-n="${esc(c.num)}" class="btn text-sm ${delArm===c.num?'bg-red-700 text-white':'bg-zinc-800 text-red-400'}" style="min-height:2.9rem">${delArm===c.num?"Toque de novo p/ excluir":"🗑 Excluir"}</button>
+    </div>
+  </article>`;
+}
+
+/* ---------- Eventos da lista ---------- */
+$("lista").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]"); if(!b) return;
+  const c=clientes.find(x=>x.num===b.dataset.n); if(!c) return;
+  if(b.dataset.a==="edit") return abrirNovo(c);
+  if(b.dataset.a==="del") return excluir(c);
+  if(b.dataset.a==="ok"){
+    if(feitas[c.num]) delete feitas[c.num];
+    else feitas[c.num]=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+    save(K_OK,feitas); render();
+  } else abrirAlerta(c);
+});
+$("busca").addEventListener("input",e=>{termo=e.target.value;render()});
+$("filtros").addEventListener("click",e=>{
+  const b=e.target.closest("[data-f]"); if(!b) return;
+  filtro=b.dataset.f;
+  document.querySelectorAll("#filtros .chip").forEach(x=>x.classList.toggle("on",x===b));
+  render();
+});
+let resetArm=null;
+$("btnReset").addEventListener("click",()=>{
+  const b=$("btnReset");
+  if(resetArm){clearTimeout(resetArm);resetArm=null;b.textContent="Reiniciar rondas do turno";feitas={};save(K_OK,feitas);render();return}
+  b.textContent="Toque de novo para confirmar";
+  resetArm=setTimeout(()=>{resetArm=null;b.textContent="Reiniciar rondas do turno"},4000);
+});
+
+/* ---------- Alerta: som (Web Audio) + tela cheia ---------- */
+let ctx=null, timer=null, alvo=null;
+function bip(f,dur){
+  if(!ctx) return;
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type="square"; o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.35,ctx.currentTime+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(); o.stop(ctx.currentTime+dur+.02);
+}
+function iniciarSom(){
+  try{
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended") ctx.resume();
+  }catch(e){return}
+  const ciclo=()=>{bip(1000,.22);setTimeout(()=>bip(1500,.22),260);if(navigator.vibrate)navigator.vibrate([200,100,200])};
+  ciclo(); timer=setInterval(ciclo,800);
+}
+function pararSom(){clearInterval(timer);timer=null;if(navigator.vibrate)navigator.vibrate(0)}
+function abrirAlerta(c){
+  alvo=c;
+  $("aNum").textContent=c.num; $("aNome").textContent=c.nome;
+  const azul=c.pri==="azul";
+  $("aTag").textContent=azul?"Mais Importante":"Normal";
+  $("aTag").style.cssText=`background:${azul?"#3b82f6":"#22c55e"};color:#fff`;
+  $("aEnd").textContent="📍 "+c.end+" — "+c.bairro;
+  $("aObs").textContent="🔑 "+(c.obs||"Sem observações");
+  $("alerta").classList.remove("hidden"); $("alerta").classList.add("flex");
+  pararSom(); iniciarSom();
+}
+function fecharAlerta(){
+  pararSom(); $("alerta").classList.add("hidden"); $("alerta").classList.remove("flex");
+}
+$("btnSim").addEventListener("click",()=>{
+  const prior=clientes.filter(c=>c.pri==="azul"), base=prior.length?prior:clientes;
+  if(base.length) abrirAlerta(base[Math.floor(Math.random()*base.length)]);
+});
+$("aGo").addEventListener("click",()=>{
+  if(alvo) window.open(mapsUrl(alvo),"_blank","noopener");
+  pararSom();
+});
+$("aOff").addEventListener("click",fecharAlerta);
+
+/* ---------- Novo posto / Editar / Excluir ---------- */
+let editando=null, delArm=null, delTimer=null;
+function abrirNovo(c){
+  editando=c?c.num:null;
+  $("nTitulo").textContent=c?"Editar posto "+c.num:"Cadastrar novo posto";
+  $("nNum").value=c?c.num:""; $("nNome").value=c?c.nome:"";
+  $("nPri").value=c?c.pri:"verde"; $("nBairro").value=c?c.bairro:"";
+  $("nEnd").value=c?c.end:""; $("nObs").value=c?(c.obs||""):"";
+  $("nSave2").classList.toggle("hidden",!!c);
+  $("nErr").classList.add("hidden");
+  $("novo").classList.remove("hidden"); $("novo").classList.add("flex");
+}
+function fecharNovo(){$("novo").classList.add("hidden");$("novo").classList.remove("flex")}
+function salvarPosto(outro){
+  const erro=m=>{$("nErr").textContent=m;$("nErr").classList.remove("hidden")};
+  const bruto=$("nNum").value.trim(), nome=$("nNome").value.trim();
+  if(!bruto||!nome) return erro("Informe o número e o nome do cliente.");
+  const num=bruto.padStart(2,"0");
+  if(clientes.some(c=>c.num===num && c.num!==editando)) return erro("Já existe um posto com o número "+num+".");
+  const d={num,nome,pri:$("nPri").value,bairro:$("nBairro").value.trim()||"—",
+    end:$("nEnd").value.trim()||"Ponta Grossa - PR",obs:$("nObs").value.trim()};
+  if(editando!==null){
+    const i=clientes.findIndex(c=>c.num===editando);
+    if(i>=0) clientes[i]=d;
+    if(editando!==num && feitas[editando]){feitas[num]=feitas[editando];delete feitas[editando];save(K_OK,feitas)}
+  } else clientes.push(d);
+  save(K_CLI,clientes); render();
+  if(outro && editando===null){   // mantém prioridade e bairro, sugere o próximo número
+    ["nNome","nEnd","nObs"].forEach(i=>$(i).value="");
+    $("nNum").value=String((parseInt(num)||0)+1).padStart(2,"0");
+    $("nErr").classList.add("hidden"); $("nNome").focus();
+  } else fecharNovo();
+}
+function excluir(c){
+  if(delArm===c.num){
+    clearTimeout(delTimer); delArm=null;
+    clientes=clientes.filter(x=>x.num!==c.num); delete feitas[c.num];
+    save(K_CLI,clientes); save(K_OK,feitas); render(); return;
+  }
+  delArm=c.num; clearTimeout(delTimer);
+  delTimer=setTimeout(()=>{delArm=null;render()},4000); render();
+}
+$("btnNovo").addEventListener("click",()=>abrirNovo());
+$("nCancel").addEventListener("click",fecharNovo);
+$("nSave").addEventListener("click",()=>salvarPosto(false));
+$("nSave2").addEventListener("click",()=>salvarPosto(true));
+
+/* ---------- Backup: exportar / importar JSON ---------- */
+function msg(t,ok=true){const m=$("bkMsg");m.textContent=t;m.style.color=ok?"#86efac":"#fca5a5"}
+async function exportar(){
+  const txt=JSON.stringify({app:"degraf-praime-ronda",versao:1,exportadoEm:new Date().toISOString(),clientes,feitas},null,2);
+  const nome="degraf-praime-backup-"+new Date().toISOString().slice(0,10)+".json";
+  try{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));
+    a.download=nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    msg("Backup gerado: "+clientes.length+" postos.");
+  }catch(e){msg("Não foi possível exportar neste navegador.",false)}
+}
+const limpa=(s,max)=>String(s??"").trim().slice(0,max);
+$("fileImp").addEventListener("change",async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  try{
+    const j=JSON.parse(await f.text());
+    const arr=Array.isArray(j)?j:j.clientes;
+    if(!Array.isArray(arr)) throw new Error("formato");
+    let novos=0, atual=0;
+    arr.forEach(x=>{
+      if(!x||x.num==null||!x.nome) return;
+      const c={num:limpa(x.num,6).padStart(2,"0"),nome:limpa(x.nome,80),pri:x.pri==="azul"?"azul":"verde",
+        bairro:limpa(x.bairro,50)||"—",end:limpa(x.end,160)||"Ponta Grossa - PR",obs:limpa(x.obs,160)};
+      const i=clientes.findIndex(y=>y.num===c.num);
+      if(i>=0){clientes[i]=c;atual++}else{clientes.push(c);novos++}
+    });
+    if(j&&j.feitas&&typeof j.feitas==="object"&&!Array.isArray(j.feitas))
+      Object.keys(j.feitas).forEach(k=>{if(clientes.some(c=>c.num===k)) feitas[k]=limpa(j.feitas[k],8)});
+    save(K_CLI,clientes); save(K_OK,feitas); render();
+    msg(`Importação concluída: ${novos} novos, ${atual} atualizados.`);
+  }catch(err){msg("Arquivo inválido. Use um backup JSON exportado por este painel.",false)}
+});
+$("btnExp").addEventListener("click",exportar);
+$("btnImp").addEventListener("click",()=>$("fileImp").click());
+render();
+</script>
+</body>
+</html>
