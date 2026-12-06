@@ -129,8 +129,11 @@ let feitas   = load(K_OK, {});          // { num: "HH:MM" }
 let filtro="todos", termo="";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const mapsUrl=c=>"[https://www.google.com/maps/search/?api=1&query=](https://www.google.com/maps/search/?api=1&query=)"+encodeURIComponent(c.end+(c.bairro&&c.bairro!=="—"?" "+c.bairro:"")+" Ponta Grossa PR");
-Verification: A linha começa com const mapsUrl= em minúsculo e termina com Ponta Grossa PR");
+const mapsUrl=c=>{
+  let q=String(c.end||"").replace(/\(exemplo\)/ig,"").trim();
+  if(!/ponta grossa/i.test(q)) q+=(c.bairro&&c.bairro!=="—"?", "+c.bairro:"")+", Ponta Grossa - PR";
+  return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+};
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 
 /* ---------- Render ---------- */
