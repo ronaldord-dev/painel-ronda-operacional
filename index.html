@@ -95,7 +95,7 @@
   <button id="btnEquipe" class="soadm btn w-full mt-6 bg-zinc-700 text-white">👥 Gerenciar equipe autorizada</button>
   <section class="soadm mt-6 rounded-2xl p-4" style="background:var(--card);border:1px solid var(--line)">
     <h2 class="font-bold" style="color:var(--gold)">Backup dos dados</h2>
-    <p class="text-xs text-zinc-400 mt-1">Os postos ficam salvos só neste navegador. Exporte um backup de vez em quando.</p>
+    <p class="text-xs text-zinc-400 mt-1">Os postos ficam salvos no servidor. Exporte um backup de vez em quando.</p>
     <div class="grid grid-cols-2 gap-2 mt-3">
       <button id="btnExp" class="btn bg-zinc-700 text-white text-sm">⬇ Exportar (JSON)</button>
       <button id="btnImp" class="btn bg-zinc-700 text-white text-sm">⬆ Importar (JSON)</button>
@@ -373,8 +373,8 @@ $("nSave2").addEventListener("click",()=>salvarPosto(true));
 /* ---------- Backup: exportar / importar JSON ---------- */
 function msg(t,ok=true){const m=$("bkMsg");m.textContent=t;m.style.color=ok?"#15803d":"#b91c1c"}
 async function exportar(){
-  const txt=JSON.stringify({app:"degraf-praime-ronda",versao:1,exportadoEm:new Date().toISOString(),clientes,feitas},null,2);
-  const nome="degraf-praime-backup-"+new Date().toISOString().slice(0,10)+".json";
+  const txt=JSON.stringify({app:"vigia-ronda",versao:1,exportadoEm:new Date().toISOString(),clientes,feitas},null,2);
+  const nome="vigia-backup-"+new Date().toISOString().slice(0,10)+".json";
   try{
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));
