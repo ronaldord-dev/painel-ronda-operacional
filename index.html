@@ -76,7 +76,7 @@
       <div class="h-3 rounded-full bg-zinc-800 overflow-hidden"><div id="progBar" class="h-full rounded-full" style="width:0;background:var(--gold);transition:width .4s"></div></div>
     </div>
 
-    <div class="mt-3 flex gap-2 items-stretch"><input id="busca" type="search" placeholder="Buscar posto, bairro, endereço…" class="flex-1 min-w-0" autocomplete="off"><button id="btnFiltros" class="chip flex items-center gap-1" style="flex:none;padding:0 1rem" aria-expanded="false"><span id="filtroAtual">Filtros</span><span id="seta">▾</span></button></div>
+    <div class="mt-3 flex gap-2 items-stretch"><input id="busca" name="busca-posto-lista" type="text" inputmode="search" enterkeyhint="search" placeholder="Buscar posto, nome ou bairro…" class="flex-1 min-w-0" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other"><button id="btnFiltros" class="chip flex items-center gap-1" style="flex:none;padding:0 1rem" aria-expanded="false"><span id="filtroAtual">Filtros</span><span id="seta">▾</span></button></div>
 
     <div id="filtros" class="hidden flex-wrap gap-2 pt-3">
       <button class="chip on" data-f="todos">Todos</button>
@@ -205,7 +205,7 @@ function render(){
     return true;
   });
   $("lista").innerHTML = lista.length ? lista.map(card).join("") :
-    '<div class="text-center text-zinc-500 py-12">'+(clientes.length?"Nenhum posto encontrado.<br>Ajuste a busca ou o filtro.":"Nenhum posto cadastrado.<br>Toque em <b>+ Novo Posto</b> para começar.")+'</div>';
+    '<div class="text-center text-zinc-500 py-12">'+(clientes.length?"Nenhum posto encontrado.<br><button data-a=\"limpar\" class=\"btn mt-3 bg-zinc-700 text-white text-sm\">Limpar busca e filtros</button>":"Nenhum posto cadastrado.<br>Toque em <b>+ Novo Posto</b> para começar.")+'</div>';
   const total=clientes.length, n=clientes.filter(c=>feitas[c.num]).length, p=total?Math.round(n/total*100):0;
   $("progTxt").textContent=`${n} de ${total} rondas feitas`;
   $("progPct").textContent=p+"%";
@@ -240,6 +240,12 @@ function card(c){
 /* ---------- Eventos da lista ---------- */
 $("lista").addEventListener("click",e=>{
   const b=e.target.closest("button[data-a]"); if(!b) return;
+  if(b.dataset.a==="limpar"){
+    termo=""; $("busca").value=""; filtro="todos";
+    document.querySelectorAll("#filtros .chip").forEach(x=>x.classList.toggle("on",x.dataset.f==="todos"));
+    $("filtroAtual").textContent="Filtros"; $("btnFiltros").classList.remove("on");
+    render(); return;
+  }
   const c=clientes.find(x=>x.num===b.dataset.n); if(!c) return;
   if(b.dataset.a==="edit") return abrirNovo(c);
   if(b.dataset.a==="del") return excluir(c);
@@ -466,6 +472,7 @@ onAuthStateChanged(auth,async u=>{
     $("login").classList.remove("hidden");return;
   }
   $("login").classList.add("hidden");
+  $("busca").value=""; termo="";   // garante a lista completa ao entrar
   isAdm=await checarAdmin();
   document.body.classList.toggle("adm",isAdm);
   $("quem").textContent=u.email+(isAdm?" · Administrador":" · Equipe");
